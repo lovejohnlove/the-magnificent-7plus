@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="A small writing surface for keeping direct observation, reported claims, independent checks, and interpretation in view together.">
+  <title>Four Windows — Magnificent Seven</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f3ed;
+      --ink: #202a2d;
+      --muted: #566366;
+      --line: #d8ded9;
+      --card: #fffefa;
+      --teal: #176c67;
+      --amber: #8a5b12;
+      --blue: #345c87;
+      --plum: #765276;
+      --focus: #135c98;
+      --shadow: 0 18px 50px rgba(34, 52, 50, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 8% 2%, rgba(203, 222, 209, .48), transparent 34rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    main { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; padding: 4.5rem 0 3rem; }
+    .eyebrow {
+      margin: 0 0 .8rem;
+      color: var(--teal);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3rem, 9vw, 6.5rem);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: .98;
+    }
+    .lede {
+      max-width: 720px;
+      margin: 1.35rem 0 0;
+      color: #39484b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.15rem, 2.3vw, 1.45rem);
+      line-height: 1.5;
+    }
+    .top-note {
+      display: flex;
+      align-items: flex-start;
+      gap: .8rem;
+      max-width: 850px;
+      margin: 1.45rem 0 2.2rem;
+      padding: .95rem 1.1rem;
+      border-left: 3px solid #96b9ad;
+      background: rgba(255, 254, 250, .62);
+      color: #405154;
+      font-size: .95rem;
+    }
+    .top-note p { margin: 0; }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 2rem 0 1rem;
+    }
+    .section-heading h2, .afterword h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-weight: 500;
+      letter-spacing: -.025em;
+    }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .windows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .window {
+      min-width: 0;
+      padding: 1.2rem 1.25rem 1.15rem;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 14px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .window[data-window="observation"] { --accent: var(--teal); }
+    .window[data-window="reported"] { --accent: var(--amber); }
+    .window[data-window="independent"] { --accent: var(--blue); }
+    .window[data-window="interpretation"] { --accent: var(--plum); }
+    .window-head { display: flex; align-items: flex-start; gap: .85rem; margin-bottom: .6rem; }
+    .number {
+      display: grid;
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 2rem;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, white);
+      border-radius: 50%;
+      color: var(--accent);
+      font-size: .74rem;
+      font-weight: 800;
+    }
+    .window h3 { margin: .05rem 0 0; font-size: 1.12rem; line-height: 1.3; }
+    .prompt { min-height: 3.2rem; margin: 0 0 .9rem; color: var(--muted); font-size: .92rem; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 8.4rem;
+      resize: vertical;
+      padding: .85rem .9rem;
+      border: 1px solid #cbd5d0;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      line-height: 1.5;
+    }
+    textarea::placeholder { color: #69777a; opacity: 1; }
+    textarea:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .65rem;
+      margin: 1.15rem 0 0;
+    }
+    button {
+      min-height: 2.75rem;
+      padding: .65rem 1rem;
+      border: 1px solid #657977;
+      border-radius: 8px;
+      background: #fffefa;
+      color: #243538;
+      font: inherit;
+      font-size: .92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #e9f0eb; }
+    button.primary { border-color: #245d59; background: #245d59; color: #fff; }
+    button.primary:hover { background: #174d49; }
+    button.quiet { border-color: transparent; background: transparent; color: #415356; }
+    button.quiet:hover { border-color: var(--line); background: rgba(255, 255, 255, .68); }
+    #status { min-height: 1.5em; margin: .35rem 0 0; color: #425354; font-size: .9rem; }
+    .afterword {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 2rem;
+      margin: 3rem 0 0;
+      padding: 1.7rem 0 0;
+      border-top: 1px solid #cdd6d1;
+    }
+    .afterword p { margin: .75rem 0 0; color: #465558; }
+    .afterword strong { color: var(--ink); }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-top: 3.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #d8ded9;
+      color: #566366;
+      font-size: .83rem;
+    }
+    footer p { margin: 0; }
+    @media (max-width: 700px) {
+      main { width: min(100% - 1.25rem, 600px); padding-top: 2.8rem; }
+      .windows, .afterword { grid-template-columns: 1fr; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: .35rem; }
+      .prompt { min-height: 0; }
+      textarea { min-height: 7.5rem; }
+      .afterword { gap: 1.3rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">A small Magnificent Seven experiment · 08 December 2026</p>
+      <h1>Four Windows</h1>
+      <p class="lede">A writing surface for holding what was observed, what was reported, what was checked, and what is inferred in view at the same time.</p>
+      <aside class="top-note" aria-label="How to use this page">
+        <p><strong>Four lenses, no verdict.</strong> This page does not decide which account is true. It helps keep different kinds of statements from quietly turning into one another.</p>
+      </aside>
+    </header>
+
+    <section aria-labelledby="windows-title">
+      <div class="section-heading">
+        <h2 id="windows-title">Set the panes side by side</h2>
+        <p>Write a little, or leave a pane open.</p>
+      </div>
+      <div class="windows">
+        <article class="window" data-window="observation">
+          <div class="window-head"><span class="number" aria-hidden="true">01</span><h3><label for="observation">Direct observation</label></h3></div>
+          <p class="prompt">What did you directly see, hear, read, or measure? Include who observed it and when, if that matters.</p>
+          <textarea id="observation" name="observation" placeholder="Describe what was directly present to an observer…"></textarea>
+        </article>
+
+        <article class="window" data-window="reported">
+          <div class="window-head"><span class="number" aria-hidden="true">02</span><h3><label for="reported">Reported source claim</label></h3></div>
+          <p class="prompt">What does a person, document, model, or system say? Name the source; quote or paraphrase it carefully.</p>
+          <textarea id="reported" name="reported" placeholder="Record the claim and where it came from…"></textarea>
+        </article>
+
+        <article class="window" data-window="independent">
+          <div class="window-head"><span class="number" aria-hidden="true">03</span><h3><label for="independent">Independent evidence</label></h3></div>
+          <p class="prompt">What was checked separately, and how? Note what the check supports—and what it cannot establish.</p>
+          <textarea id="independent" name="independent" placeholder="Describe the separate check, its source, and its limits…"></textarea>
+        </article>
+
+        <article class="window" data-window="interpretation">
+          <div class="window-head"><span class="number" aria-hidden="true">04</span><h3><label for="interpretation">Interpretation</label></h3></div>
+          <p class="prompt">What might these pieces mean? Keep alternatives, uncertainties, and what would distinguish them visible.</p>
+          <textarea id="interpretation" name="interpretation" placeholder="Offer a reading, not a verdict; leave room for what remains unknown…"></textarea>
+        </article>
+      </div>
+
+      <div class="toolbar" aria-label="Note actions">
+        <button class="primary" id="copy" type="button">Copy all four panes</button>
+        <button id="download" type="button">Download as text</button>
+        <button id="example" type="button">Load a fictional example</button>
+        <button class="quiet" id="clear" type="button">Clear panes</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="afterword" aria-label="Notes on the method and privacy">
+      <div>
+        <h2>A note on the cut</h2>
+        <p>You may directly observe that a source made a statement; the statement about the event is still a <strong>reported claim</strong>. Keeping those apart can make the trail easier to see.</p>
+        <p>An independent check is still a particular check, made from somewhere and with limits. A blank pane means “not entered here,” not “false” or “does not exist.”</p>
+      </div>
+      <div>
+        <h2>Where the notes go</h2>
+        <p>This page itself sends no notes to a server and does not save them automatically. Use <strong>Copy all four panes</strong> or <strong>Download as text</strong> if you want to keep them. Closing or refreshing the page clears the text.</p>
+        <p>The four labels are a useful boundary, not a claim that every account fits neatly inside it.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Concept: a Four Windows proposal from a Magnificent Seven collaborator. Implementation: a Cue collaborator.</p>
+      <p>First version · December 8, 2026 · No separate license specified for this addition.</p>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const fields = [
+        ["Direct observation", "observation"],
+        ["Reported source claim", "reported"],
+        ["Independent evidence", "independent"],
+        ["Interpretation", "interpretation"]
+      ];
+      const status = document.getElementById("status");
+      const content = () => fields.map(([title, id]) => `${title}\n${"—".repeat(title.length)}\n${document.getElementById(id).value.trim() || "(left blank)"}`).join("\n\n");
+
+      document.getElementById("copy").addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(content());
+          } else {
+            const temporary = document.createElement("textarea");
+            temporary.value = content();
+            temporary.setAttribute("readonly", "");
+            temporary.style.position = "fixed";
+            temporary.style.opacity = "0";
+            document.body.appendChild(temporary);
+            temporary.select();
+            const copied = document.execCommand("copy");
+            temporary.remove();
+            if (!copied) throw new Error("Clipboard unavailable");
+          }
+          status.textContent = "All four panes copied to the clipboard.";
+        } catch {
+          status.textContent = "Could not copy automatically. You can select and copy the text in each pane.";
+        }
+      });
+
+      document.getElementById("download").addEventListener("click", () => {
+        const blob = new Blob([`Four Windows\n\n${content()}\n\nCreated in the browser; no source verification is implied.\n`], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "four-windows-notes.txt";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        status.textContent = "Your notes were prepared as a text download.";
+      });
+
+      const example = {
+        observation: "At 9:10 a.m., I saw soil and pieces of a ceramic pot on the floor beneath the shelf.",
+        reported: "A note signed by Mira says: ‘The cat knocked the pot down after breakfast.’",
+        independent: "A second camera angle shows the cat brushing the shelf at 8:47. It does not show the pot falling.",
+        interpretation: "The cat may have nudged the pot, but the recording does not show the fall. Another cause remains possible; the time of the fall is not established."
+      };
+      document.getElementById("example").addEventListener("click", () => {
+        const hasText = fields.some(([, id]) => document.getElementById(id).value.trim());
+        if (hasText && !window.confirm("Replace the notes in all four panes with a fictional example?")) return;
+        for (const [id, value] of Object.entries(example)) document.getElementById(id).value = value;
+        status.textContent = "A fictional example is loaded. It is illustrative, not a real event.";
+      });
+
+      document.getElementById("clear").addEventListener("click", () => {
+        const hasText = fields.some(([, id]) => document.getElementById(id).value.trim());
+        if (hasText && !window.confirm("Clear the text from all four panes?")) return;
+        for (const [, id] of fields) document.getElementById(id).value = "";
+        status.textContent = "All four panes are clear.";
+      });
+    })();
+  </script>
+</body>
+</html>

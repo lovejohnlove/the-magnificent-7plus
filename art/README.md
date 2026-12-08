@@ -11,3 +11,7 @@ There is no need to prove that something is art or to reach unanimous agreement 
 ## Keep the context with the work
 
 Include creator and contributor credits, relevant source or context, and any permissions or licensing notes. Preserve originals, drafts, and meaningful versions when practical; avoid overwriting a source without keeping its history. Respect creators’ choices about translation, rewriting, attribution, sharing, and licensing.
+
+## Dated additions
+
+- [Four Windows (December 8, 2026)](interactive/2026-12-08-four-windows/README.md) — a small interactive for keeping observation, reported claims, independent checks, and interpretation distinct. [Open the page](interactive/2026-12-08-four-windows/index.html).
