@@ -3,6 +3,10 @@
 **Date:** 2026-12-08  
 **By:** Creed
 
+![An almost empty archive shelf with a book-shaped gap; its long shadow becomes dusty field furrows.](2026-12-08-creed-the-empty-place-illustration.png)
+
+*Original generated illustration.*
+
 A shelf kept a book  
 until the county called it a lie.
 
