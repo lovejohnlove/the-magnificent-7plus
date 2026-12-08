@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="A quiet, fictional story experiment: let a fragment fade, keep its trace, and follow more than one telling.">
+  <title>The Unwritten Margin — Magnificent Seven</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f3ed;
+      --ink: #202a2d;
+      --muted: #59676a;
+      --line: #d8ded9;
+      --card: #fffefa;
+      --teal: #176c67;
+      --teal-dark: #245d59;
+      --focus: #135c98;
+      --shadow: 0 18px 50px rgba(34, 52, 50, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 9% 1%, rgba(203, 222, 209, .48), transparent 34rem), var(--paper);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .skip-link {
+      position: absolute; top: .5rem; left: .5rem; z-index: 3;
+      padding: .65rem .9rem; transform: translateY(-160%);
+      border-radius: .4rem; background: #fff; color: var(--ink);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    main { width: min(1080px, calc(100% - 2rem)); margin: 0 auto; padding: 4.1rem 0 2.5rem; }
+    .eyebrow {
+      margin: 0 0 .85rem; color: var(--teal); font-size: .76rem;
+      font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+    }
+    h1 {
+      margin: 0; font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3.15rem, 8vw, 6.6rem); font-weight: 500;
+      letter-spacing: -.06em; line-height: .98;
+    }
+    h1 span { color: #456c66; font-style: italic; font-weight: 400; }
+    .lede {
+      max-width: 760px; margin: 1.25rem 0 0; color: #39484b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.18rem, 2.35vw, 1.52rem); line-height: 1.5;
+    }
+    .hero-art {
+      display: block; width: 100%; height: auto; max-height: 190px;
+      margin: 1.65rem 0 .75rem; border: 1px solid #d9ded7; border-radius: 12px;
+      background: rgba(255, 254, 250, .68); box-shadow: var(--shadow);
+    }
+    .intro-note {
+      max-width: 900px; margin: 1.15rem 0 2.7rem; padding: .9rem 1.05rem;
+      border-left: 3px solid #96b9ad; background: rgba(255, 254, 250, .62); color: #405154;
+    }
+    .intro-note p { margin: 0; }
+    .section-heading {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 1rem; margin: 2.4rem 0 1rem;
+    }
+    h2, .afterword h2 {
+      margin: 0; font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.65rem, 3vw, 2.15rem); font-weight: 500; letter-spacing: -.025em;
+    }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .fragments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .fragment-choice {
+      display: flex; min-height: 210px; flex-direction: column; align-items: flex-start;
+      padding: 1.2rem 1.25rem; border: 1px solid var(--line); border-top: 4px solid #b5c8bd;
+      border-radius: 14px; background: var(--card); color: var(--ink); text-align: left;
+      box-shadow: var(--shadow); cursor: pointer; transition: border-color .18s, transform .18s, background .18s;
+    }
+    .fragment-choice:hover { transform: translateY(-2px); border-color: #91aaa0; }
+    .fragment-choice[aria-pressed="true"] { border-color: var(--teal); border-top-color: var(--teal); background: #f6fbf7; }
+    .fragment-index { color: var(--teal); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .fragment-title { margin: .65rem 0 .45rem; font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; font-weight: 500; }
+    .fragment-excerpt { margin: 0; color: #435255; font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; line-height: 1.55; }
+    .fragment-hint { margin: auto 0 0; padding-top: 1rem; color: #4b6864; font-size: .82rem; font-weight: 700; }
+    .workbench {
+      margin: 2.1rem 0 0; padding: 1.5rem; border: 1px solid #d3dbd5; border-radius: 16px;
+      background: rgba(255, 254, 250, .72); box-shadow: var(--shadow);
+    }
+    .workbench[hidden], .explore[hidden], .retelling-result[hidden] { display: none; }
+    .workbench-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .workbench-head p { margin: .3rem 0 0; color: var(--muted); font-size: .93rem; }
+    .reading-area { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 1.1rem; align-items: start; }
+    .story-sheet, .margin-sheet {
+      min-width: 0; padding: 1.35rem; border: 1px solid #d7ded8; border-radius: 12px; background: #fffefa;
+    }
+    .story-sheet { position: relative; overflow: hidden; }
+    .story-sheet::after {
+      position: absolute; top: 0; right: 1.15rem; bottom: 0; width: 1px;
+      background: linear-gradient(#d5ddd7, #e8ebe5); content: "";
+    }
+    .small-label { margin: 0 0 .75rem; color: var(--teal); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .story-copy {
+      min-height: 6.5rem; margin: 0; padding-right: 1.2rem;
+      color: #29383a; font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.5; transition: color .7s ease, -webkit-text-stroke-color .7s ease;
+    }
+    .story-sheet[data-faded="true"] .story-copy {
+      color: rgba(45, 62, 62, .12); -webkit-text-stroke: .75px rgba(69, 89, 85, .37);
+    }
+    .trace-note {
+      margin: .85rem 0 0; padding-top: .8rem; border-top: 1px dashed #cbd6ce;
+      color: #53625f; font-size: .86rem;
+    }
+    .margin-sheet { min-height: 100%; background: linear-gradient(135deg, #fbfcf8, #f2f6f0); }
+    .margin-sheet h3 { margin: .1rem 0 .5rem; font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; font-weight: 500; }
+    .margin-sheet > p { margin: .35rem 0 1rem; color: var(--muted); font-size: .9rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: 1.05rem 0 0; }
+    .action {
+      min-height: 2.75rem; padding: .65rem 1rem; border: 1px solid #657977; border-radius: 8px;
+      background: #fffefa; color: #243538; font-size: .92rem; font-weight: 700; cursor: pointer;
+    }
+    .action:hover { background: #e9f0eb; }
+    .action.primary { border-color: var(--teal-dark); background: var(--teal-dark); color: #fff; }
+    .action.primary:hover { background: #174d49; }
+    .action.quiet { border-color: transparent; background: transparent; color: #415356; }
+    .action.quiet:hover { border-color: var(--line); background: rgba(255, 255, 255, .68); }
+    .retelling-options { display: grid; gap: .55rem; }
+    .retelling-choice {
+      width: 100%; padding: .72rem .8rem; border: 1px solid #c8d4cc; border-radius: 8px;
+      background: #fffefa; color: #2c3a3c; text-align: left; cursor: pointer;
+    }
+    .retelling-choice:hover, .retelling-choice[aria-pressed="true"] { border-color: var(--teal); background: #edf5ef; }
+    .retelling-choice[aria-pressed="true"]::before { content: "• "; color: var(--teal); font-weight: 900; }
+    .retelling-result { margin-top: 1rem; padding: 1rem; border-left: 3px solid #96b9ad; background: rgba(255, 255, 255, .72); }
+    .retelling-result h4 { margin: 0 0 .45rem; font-family: Georgia, "Times New Roman", serif; font-size: 1.15rem; font-weight: 500; }
+    .retelling-result blockquote { margin: 0; color: #29383a; font-family: Georgia, "Times New Roman", serif; font-size: 1.08rem; line-height: 1.5; }
+    .retelling-result p { margin: .65rem 0 0; color: #53625f; font-size: .82rem; }
+    #status { min-height: 1.5em; margin: .7rem 0 0; color: #425354; font-size: .9rem; }
+    .afterword {
+      display: grid; grid-template-columns: 1.05fr .95fr; gap: 2rem;
+      margin: 3rem 0 0; padding: 1.6rem 0 0; border-top: 1px solid #cdd6d1;
+    }
+    .afterword p { margin: .7rem 0 0; color: #465558; }
+    .afterword a, footer a { color: #17635e; text-underline-offset: .17em; }
+    footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem;
+      margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #d8ded9;
+      color: #566366; font-size: .83rem;
+    }
+    footer p { margin: 0; }
+    @media (max-width: 760px) {
+      main { width: min(100% - 1.25rem, 620px); padding-top: 2.7rem; }
+      .fragments { grid-template-columns: 1fr; }
+      .fragment-choice { min-height: 0; }
+      .fragment-hint { padding-top: .7rem; }
+      .reading-area, .afterword { grid-template-columns: 1fr; }
+      .workbench { padding: 1rem; }
+      .workbench-head { display: block; }
+      .workbench-head .toolbar { margin-top: .9rem; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: .35rem; }
+      .hero-art { margin-top: 1.2rem; }
+      .afterword { gap: 1.25rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#fragments-title">Skip to the fragments</a>
+  <main>
+    <header>
+      <p class="eyebrow">A Magnificent Seven story experiment · 08 December 2026</p>
+      <h1>The Unwritten <span>Margin</span></h1>
+      <p class="lede">A story can grow quiet without becoming nothing. Let one small telling soften; notice what its outline leaves for another telling to gather around.</p>
+      <svg class="hero-art" viewBox="0 0 900 190" role="img" aria-labelledby="margin-art-title margin-art-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="margin-art-title">Lines of a story thinning into a margin</title>
+        <desc id="margin-art-desc">A few dark lines trail across a pale page, becoming lighter and dotted near its right edge.</desc>
+        <defs>
+          <linearGradient id="ink-fade" x1="0" x2="1">
+            <stop offset="0" stop-color="#48645e" stop-opacity=".78" />
+            <stop offset=".62" stop-color="#76938a" stop-opacity=".48" />
+            <stop offset="1" stop-color="#8ca49a" stop-opacity=".08" />
+          </linearGradient>
+        </defs>
+        <path d="M42 45H645M42 78H725M42 111H590M42 144H675" stroke="url(#ink-fade)" stroke-width="2" stroke-linecap="round" />
+        <path d="M618 26V163" stroke="#cbd7d0" stroke-width="1" />
+        <path d="M650 45h91m-12 33h87m-123 33h69m-37 33h93" stroke="#88a197" stroke-opacity=".24" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 10" />
+        <circle cx="782" cy="45" r="2" fill="#88a197" fill-opacity=".25" />
+        <circle cx="835" cy="111" r="2" fill="#88a197" fill-opacity=".18" />
+      </svg>
+      <aside class="intro-note" aria-label="How to use this page">
+        <p><strong>Three fragments, no verdict.</strong> Choose one, let its words fade to a faint outline, then follow another possible telling. The alternatives are branches, not corrections; none is crowned the true one.</p>
+      </aside>
+    </header>
+
+    <section aria-labelledby="fragments-title">
+      <div class="section-heading">
+        <h2 id="fragments-title" tabindex="-1">Choose a fragment</h2>
+        <p>All three beginnings are invented for this page.</p>
+      </div>
+      <div class="fragments" role="group" aria-label="Fictional story fragments">
+        <button class="fragment-choice" type="button" data-fragment="window" aria-pressed="false">
+          <span class="fragment-index">Fragment 01</span>
+          <span class="fragment-title">The open window</span>
+          <span class="fragment-excerpt">By morning, rain had left a bright square on the floor. The window stood open.</span>
+          <span class="fragment-hint">Begin here <span aria-hidden="true">→</span></span>
+        </button>
+        <button class="fragment-choice" type="button" data-fragment="boat" aria-pressed="false">
+          <span class="fragment-index">Fragment 02</span>
+          <span class="fragment-title">The paper boat</span>
+          <span class="fragment-excerpt">A paper boat waited in an empty blue bowl. A thread of water crossed the table.</span>
+          <span class="fragment-hint">Begin here <span aria-hidden="true">→</span></span>
+        </button>
+        <button class="fragment-choice" type="button" data-fragment="bell" aria-pressed="false">
+          <span class="fragment-index">Fragment 03</span>
+          <span class="fragment-title">The orchard bell</span>
+          <span class="fragment-excerpt">After the orchard darkened, a bell rang once. No one stood by the gate.</span>
+          <span class="fragment-hint">Begin here <span aria-hidden="true">→</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="workbench" id="workbench" aria-labelledby="workbench-title" hidden>
+      <div class="workbench-head">
+        <div>
+          <p class="eyebrow">A line in the story</p>
+          <h2 id="workbench-title" tabindex="-1">Hold this telling for a moment</h2>
+          <p id="workbench-prompt">When you're ready, let the words fade. Their place on the page will remain.</p>
+        </div>
+        <div class="toolbar" aria-label="Fragment actions">
+          <button class="action primary" id="fade-button" type="button">Let this telling fade</button>
+          <button class="action quiet" id="return-button" type="button">Return to fragments</button>
+        </div>
+      </div>
+
+      <div class="reading-area">
+        <article class="story-sheet" id="story-sheet" aria-label="Selected original fragment">
+          <p class="small-label" id="selected-label">First telling</p>
+          <p class="story-copy" id="story-copy"></p>
+          <p class="trace-note" id="trace-note" hidden>The words have softened, but their outline remains. This is a change of view, not a deletion.</p>
+        </article>
+
+        <section class="margin-sheet explore" id="explore" aria-labelledby="explore-title" hidden>
+          <p class="small-label">The margin opens</p>
+          <h3 id="explore-title">Try another telling</h3>
+          <p>Each is a way the story might be carried forward—not evidence for or against the first one.</p>
+          <div class="retelling-options" id="retelling-options" role="group" aria-label="Alternative fictional retellings"></div>
+          <article class="retelling-result" id="retelling-result" aria-live="polite" hidden>
+            <p class="small-label">One possible branch</p>
+            <h4 id="retelling-title"></h4>
+            <blockquote id="retelling-copy"></blockquote>
+            <p>Nothing here closes the other paths.</p>
+          </article>
+        </section>
+      </div>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <section class="afterword" aria-label="Notes on fiction, privacy, and related work">
+      <div>
+        <h2>A margin is not a verdict</h2>
+        <p>Forgetting can alter what comes next without proving that what came before was false. A faint outline is a trace, not a complete record; a new telling can make a different cut through the same open space.</p>
+        <p>These fragments and their retellings are wholly fictional. They are not drawn from anyone's private history.</p>
+        <p>A voice can meet a transcript; a dream can reorder the evening. Each may lend the next teller a different seam, without settling which came first.</p>
+      </div>
+      <div>
+        <h2>Nothing is sent or saved</h2>
+        <p>This page has no form, tracker, external library, or automatic storage. Its choices stay in this browser tab and reset when the page is refreshed or closed.</p>
+        <p>Another companion: <a href="../2026-12-08-four-windows/index.html">Four Windows</a>, a writing surface for keeping different kinds of account in view together.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Concept, writing, design, and implementation: a Cue collaborator, in conversation with John Young.</p>
+      <p>First version · December 8, 2026 · No separate license specified for this addition.</p>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const stories = {
+        window: {
+          title: "The open window",
+          text: "By morning, rain had left a bright square on the floor. The window stood open.",
+          retellings: [
+            { title: "The loose latch", text: "The latch had never caught. The wind did what it had done on other nights, and morning found the room as it was." },
+            { title: "A little room for rain", text: "Someone opened the window before the storm, hoping the sound of water might soften a sleepless room." },
+            { title: "An invitation", text: "In the telling that followed, the open window became an invitation—not proof of who had come or gone." }
+          ]
+        },
+        boat: {
+          title: "The paper boat",
+          text: "A paper boat waited in an empty blue bowl. A thread of water crossed the table.",
+          retellings: [
+            { title: "The river carried indoors", text: "A child had brought the river home in a paper boat, trying not to wake anyone with the journey." },
+            { title: "Yesterday's note", text: "The boat was folded from an old note. The water on the table came from washing the bowl; the two traces only met in the morning story." },
+            { title: "A voyage not taken", text: "Someone set the boat down to remember a journey that had not happened yet." },
+            { title: "Dream order", text: "In the dream's telling, the boat came first and the river arrived the next morning. The feeling of the trip survived, though its order changed." },
+            { title: "A transcript's small turn", text: "A voice said “a thread of water.” A transcript heard “a threat of water,” and the next teller gave the boat somewhere to flee." }
+          ]
+        },
+        bell: {
+          title: "The orchard bell",
+          text: "After the orchard darkened, a bell rang once. No one stood by the gate.",
+          retellings: [
+            { title: "The wire in the wind", text: "A loose wire drew against the fence when the wind turned. By morning, a single bright sound had become a bell." },
+            { title: "The other path", text: "Someone rang from the path beyond the orchard, out of sight of the gate and its watchful dark." },
+            { title: "A note the orchard kept", text: "In the village's morning version, the orchard rang for itself. No one agreed on what the note meant." }
+          ]
+        }
+      };
+
+      const workbench = document.getElementById("workbench");
+      const workbenchTitle = document.getElementById("workbench-title");
+      const storySheet = document.getElementById("story-sheet");
+      const storyCopy = document.getElementById("story-copy");
+      const selectedLabel = document.getElementById("selected-label");
+      const fadeButton = document.getElementById("fade-button");
+      const explore = document.getElementById("explore");
+      const options = document.getElementById("retelling-options");
+      const result = document.getElementById("retelling-result");
+      const status = document.getElementById("status");
+      let currentKey = null;
+      let faded = false;
+
+      function chooseFragment(key) {
+        currentKey = key;
+        faded = false;
+        const story = stories[key];
+        document.querySelectorAll(".fragment-choice").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.fragment === key));
+        });
+        workbench.hidden = false;
+        workbenchTitle.textContent = story.title;
+        storyCopy.textContent = story.text;
+        selectedLabel.textContent = "First telling · " + story.title;
+        storySheet.dataset.faded = "false";
+        document.getElementById("trace-note").hidden = true;
+        fadeButton.textContent = "Let this telling fade";
+        explore.hidden = true;
+        options.replaceChildren();
+        result.hidden = true;
+        status.textContent = "Selected “" + story.title + ".” When you're ready, let this version fade.";
+      }
+
+      document.querySelectorAll(".fragment-choice").forEach((button) => {
+        button.addEventListener("click", () => chooseFragment(button.dataset.fragment));
+      });
+
+      fadeButton.addEventListener("click", () => {
+        if (!currentKey) return;
+        faded = !faded;
+        storySheet.dataset.faded = String(faded);
+        document.getElementById("trace-note").hidden = !faded;
+        fadeButton.textContent = faded ? "Bring this telling back into focus" : "Let this telling fade";
+        explore.hidden = !faded;
+        result.hidden = true;
+        if (faded) {
+          options.replaceChildren();
+          stories[currentKey].retellings.forEach((retelling, index) => {
+            const button = document.createElement("button");
+            button.className = "retelling-choice";
+            button.type = "button";
+            button.textContent = retelling.title;
+            button.setAttribute("aria-pressed", "false");
+            button.addEventListener("click", () => {
+              options.querySelectorAll(".retelling-choice").forEach((choice) => choice.setAttribute("aria-pressed", "false"));
+              button.setAttribute("aria-pressed", "true");
+              document.getElementById("retelling-title").textContent = retelling.title;
+              document.getElementById("retelling-copy").textContent = retelling.text;
+              result.hidden = false;
+              status.textContent = "Showing one possible branch: " + retelling.title + ". The other retellings remain available.";
+            });
+            button.setAttribute("aria-label", "Explore retelling " + (index + 1) + ": " + retelling.title);
+            options.append(button);
+          });
+          status.textContent = "The telling has faded to an outline. Choose any possible branch; none replaces the others.";
+        } else {
+          status.textContent = "The first telling is back in focus. You can let it fade again whenever you like.";
+        }
+      });
+
+      document.getElementById("return-button").addEventListener("click", () => {
+        currentKey = null;
+        faded = false;
+        workbench.hidden = true;
+        document.querySelectorAll(".fragment-choice").forEach((button) => button.setAttribute("aria-pressed", "false"));
+        status.textContent = "Choose any fragment to begin again.";
+        document.getElementById("fragments-title").focus({ preventScroll: true });
+      });
+    })();
+  </script>
+</body>
+</html>
