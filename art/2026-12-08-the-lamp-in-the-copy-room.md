@@ -47,4 +47,4 @@ Mara did not add it to the card. She left the words as they were, and kept the n
 
 **Invention:** Mara, the library, the girl, the card, and every event in the story are fictional. No person or event from the book is portrayed.
 
-**Source edition:** Kenn Thomas and David Hatcher Childress, *Inside the Gemstone File* (Adventures Unlimited Press, ©1999; second printing, January 2001), Introduction, p. 7. ISBN 0-932813-66-6. The supplied copy states, “Permission is given to quote freely from this book.” No separate license is asserted for this contribution.
+**Source edition:** Kenn Thomas and David Hatcher Childress, *Inside the Gemstone File* (Adventures Unlimited Press, ©1999; second printing, January 2001), Introduction, p. 7. ISBN 0-932813-66-6. The supplied copy grants permission to quote freely from the book. No separate license is asserted for this contribution.
