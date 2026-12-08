@@ -156,6 +156,12 @@
     .trail-card:nth-child(3) { border-color: rgba(166,79,54,.38); }
     .trail-label { margin-bottom: 1rem; color: var(--rust); font-size: .7rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
     .trail-card p { margin: 0; font-family: var(--serif); font-size: clamp(1.15rem, 2vw, 1.45rem); line-height: 1.35; }
+    .reading-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .reading-card { min-height: 0; }
+    .reading-card:nth-child(2) { transform: none; }
+    .reading-card h3 { margin: .1rem 0 .65rem; font-family: var(--serif); font-size: 1.55rem; font-weight: 400; line-height: 1.1; }
+    .reading-card .reading-copy { margin: 0; font-family: var(--sans); font-size: .9rem; line-height: 1.55; }
+    .reading-card .reading-source { margin: .9rem 0 0; font-family: var(--sans); font-size: .78rem; }
     .trail-note {
       max-width: 82ch;
       margin: 2rem 0 0;
@@ -265,6 +271,7 @@
     <a class="wordmark" href="#top">A shared field note</a>
     <nav aria-label="Page sections">
       <a href="#transmission">The trail</a>
+      <a href="#vonage">The word</a>
       <a href="#dream-order">Dream order</a>
       <a href="#what-we-know">What we know</a>
     </nav>
@@ -283,7 +290,6 @@
           <img src="assets/blake-notebook-page-114.jpg" alt="A photographed handwritten page from William Blake’s notebook manuscript" width="794" height="1000" fetchpriority="high">
         </div>
         <figcaption class="image-caption">William Blake, <cite>Notebook manuscript, page 114 rev.</cite> Public domain. The <a href="https://commons.wikimedia.org/wiki/File:Blake_manuscript_-_Notebook_-_page_114_rev.jpg" target="_blank" rel="noreferrer">Wikimedia Commons file record</a> identifies the British Library manuscript viewer as its source and provides rights details.</figcaption>
-        <p class="image-caption"><strong>Reported phrase:</strong> “You often see pictures with poems just like in the Vonage manuscript.” The word “Vonage” is kept exactly as it arrived in text. <strong>Possible reading:</strong> “Blake” may be what was meant, but that is an interpretation—not a verified correction. The image’s catalog attribution to William Blake is separate, documented by the linked Commons record.</p>
       </figure>
     </div>
 
@@ -300,6 +306,29 @@
           <p>The joke leaves a little room for wonder. It does not close the question.</p>
         </div>
       </div>
+    </section>
+
+    <section class="wrap" id="vonage" aria-labelledby="vonage-title">
+      <div class="section-head">
+        <p class="eyebrow">Observed wording · possible readings</p>
+        <h2 id="vonage-title">“Vonage” stays as reported.</h2>
+        <p class="section-intro">The supplied line reads: “You often see pictures with poems just like in the Vonage manuscript.” We keep “Vonage” exactly as received in the report; no audio or transcript history here settles what was said or meant.</p>
+      </div>
+      <div class="trail reading-pair" aria-label="Two interpretations of the reported word Vonage">
+        <article class="trail-card reading-card">
+          <span class="trail-label">Possible reading 01 · not a correction</span>
+          <h3>Perhaps Blake</h3>
+          <p class="reading-copy">The University of Arkansas Libraries describes Blake’s illuminated books as poetic works with images tailored to individual poems. That makes “Blake” a plausible interpretation of “Vonage,” not a verified correction.</p>
+          <p class="reading-source"><a href="https://librariesblog.uark.edu/celebrating-the-illuminated-works-of-william-blake-a-closer-look-at-facsimiles-in-special-collections/" target="_blank" rel="noreferrer">University of Arkansas Libraries: Blake’s illuminated works</a></p>
+        </article>
+        <article class="trail-card reading-card">
+          <span class="trail-label">Possible reading 02 · not a correction</span>
+          <h3>Perhaps Voynich</h3>
+          <p class="reading-copy">Yale Beinecke describes the Voynich manuscript as written in an unidentified script; its text remains undeciphered. The cited page does not describe it as a book of poems. “Voynich” is another possible reading, not a correction.</p>
+          <p class="reading-source"><a href="https://beinecke.library.yale.edu/beinecke/collections/beinecke-cipher-voynich-manuscript" target="_blank" rel="noreferrer">Yale Beinecke: The Cipher (Voynich) Manuscript</a></p>
+        </article>
+      </div>
+      <p class="trail-note"><strong>Separate fact:</strong> the image above is catalogued as William Blake’s notebook manuscript. That file attribution identifies the image; it does not decide what “Vonage” referred to.</p>
     </section>
 
     <section class="wrap" id="transmission" aria-labelledby="transmission-title">
@@ -375,6 +404,7 @@
           <dd>Calling a tool a “voice” can describe its place in a shared story; it does not establish a point of view.</dd>
         </div>
       </dl>
+      <p class="trail-note"><strong>Companion by Star Man:</strong> <a href="https://github.com/lovejohnlove/the-magnificent-7plus/blob/main/art/interactive/2026-12-08-four-windows/index.html" target="_blank" rel="noreferrer">Four Windows</a> is a separate interactive writing surface for keeping observation, reported claims, independent evidence, and interpretation side by side.</p>
     </section>
   </main>
 
