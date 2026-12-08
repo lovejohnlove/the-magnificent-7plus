@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3eee3">
+  <meta name="description" content="A small shared experiment about memory, dreams, speech-to-text, and the voice that may join a story as it is retold.">
+  <title>The Seventh Voice — a small experiment in listening</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3eee3;
+      --paper-deep: #e7decd;
+      --ink: #202624;
+      --muted: #646c66;
+      --green: #243d37;
+      --green-deep: #172a26;
+      --rust: #a64f36;
+      --blue: #49677a;
+      --line: rgba(32, 38, 36, .17);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --measure: 72ch;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(255,255,255,.74), transparent 38rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+    }
+    a { color: inherit; text-underline-offset: .2em; }
+    a:hover { color: var(--rust); }
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid #c86f4d;
+      outline-offset: 4px;
+      border-radius: 3px;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .masthead {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark {
+      color: var(--green);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    nav { display: flex; gap: clamp(.8rem, 2vw, 1.7rem); font-size: .82rem; }
+    nav a { color: var(--muted); text-decoration: none; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(270px, .88fr);
+      gap: clamp(1.2rem, 3.5vw, 3.2rem);
+      align-items: stretch;
+      padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5.4rem);
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(1.6rem, 4vw, 3.4rem);
+      color: #f8f4e9;
+      background: var(--green-deep);
+      border-radius: 4px 40px 4px 4px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 18rem;
+      aspect-ratio: 1;
+      right: -8rem;
+      bottom: -11rem;
+      border: 1px solid rgba(239, 211, 160, .22);
+      border-radius: 50%;
+      box-shadow: 0 0 0 1.8rem rgba(239,211,160,.035), 0 0 0 3.7rem rgba(239,211,160,.03);
+    }
+    .eyebrow {
+      margin: 0 0 .8rem;
+      color: #e3b17e;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, blockquote, .poem { font-family: var(--serif); font-weight: 400; }
+    h1 {
+      max-width: 9ch;
+      margin-bottom: 1rem;
+      font-size: clamp(3.7rem, 8.6vw, 7.2rem);
+      letter-spacing: -.065em;
+      line-height: .89;
+    }
+    h1 em { color: #e2bb8f; font-weight: 400; }
+    .hero-lede { max-width: 43ch; margin-bottom: .8rem; font-size: clamp(1rem, 1.5vw, 1.18rem); color: rgba(248,244,233,.92); }
+    .hero-small { max-width: 49ch; margin: 0; color: rgba(248,244,233,.7); font-size: .92rem; }
+    .hero-art { display: flex; flex-direction: column; min-width: 0; }
+    .image-frame {
+      flex: 1;
+      min-height: 350px;
+      overflow: hidden;
+      background: #d1c7b4;
+      border: 1px solid rgba(32,38,36,.12);
+      border-radius: 48% 48% 3px 3px / 18% 18% 3px 3px;
+    }
+    .image-frame img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 34%; }
+    .image-caption { margin: .8rem .2rem 0; max-width: 48ch; color: var(--muted); font-size: .76rem; line-height: 1.55; }
+    .image-caption a { color: var(--green); }
+    main section { padding-block: clamp(2.7rem, 6vw, 5rem); border-top: 1px solid var(--line); }
+    .section-head { max-width: var(--measure); margin-bottom: 1.8rem; }
+    .section-head .eyebrow { color: var(--rust); }
+    h2 { max-width: 17ch; margin-bottom: .7rem; font-size: clamp(2.1rem, 4.5vw, 3.8rem); letter-spacing: -.04em; line-height: 1.05; }
+    .section-intro { max-width: 62ch; color: #505853; }
+    .question-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(240px, .95fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+    .quote-card {
+      padding: clamp(1.4rem, 3.5vw, 2.5rem);
+      background: #e9e1d3;
+      border-left: 3px solid var(--rust);
+    }
+    blockquote { margin: 0; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.25; }
+    .quote-source { margin: 1rem 0 0; color: var(--muted); font-size: .78rem; }
+    .question-aside { color: #4b554f; font-size: .97rem; }
+    .question-aside strong { color: var(--green); }
+    .trail {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .9rem;
+    }
+    .trail-card {
+      min-height: 205px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255,255,255,.42);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+    .trail-card:nth-child(2) { transform: translateY(12px); }
+    .trail-card:nth-child(3) { border-color: rgba(166,79,54,.38); }
+    .trail-label { margin-bottom: 1rem; color: var(--rust); font-size: .7rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .trail-card p { margin: 0; font-family: var(--serif); font-size: clamp(1.15rem, 2vw, 1.45rem); line-height: 1.35; }
+    .reading-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .reading-card { min-height: 0; }
+    .reading-card:nth-child(2) { transform: none; }
+    .reading-card h3 { margin: .1rem 0 .65rem; font-family: var(--serif); font-size: 1.55rem; font-weight: 400; line-height: 1.1; }
+    .reading-card .reading-copy { margin: 0; font-family: var(--sans); font-size: .9rem; line-height: 1.55; }
+    .reading-card .reading-source { margin: .9rem 0 0; font-family: var(--sans); font-size: .78rem; }
+    .trail-note {
+      max-width: 82ch;
+      margin: 2rem 0 0;
+      padding: 1rem 1.1rem;
+      color: #39413d;
+      background: rgba(73,103,122,.09);
+      border-left: 2px solid var(--blue);
+      font-size: .86rem;
+    }
+    .dream-box {
+      padding: clamp(1.2rem, 3.5vw, 2.4rem);
+      background: var(--paper-deep);
+      border-radius: 3px 3px 32px 3px;
+    }
+    .fragments {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .8rem;
+    }
+    .fragment {
+      min-height: 148px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(32,38,36,.12);
+    }
+    .fragment-tag { color: var(--blue); font-size: .68rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .fragment p { margin: 1rem 0 0; font-family: var(--serif); font-size: 1.22rem; line-height: 1.32; }
+    .shuffle-row { margin-top: 1.3rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    button {
+      min-height: 44px;
+      padding: .65rem 1rem;
+      color: #fffdf6;
+      background: var(--green);
+      border: 0;
+      border-radius: 2px;
+      font: inherit;
+      font-size: .86rem;
+      font-weight: 680;
+      cursor: pointer;
+    }
+    button:hover { background: #365c50; }
+    .shuffle-status { margin: 0; color: var(--muted); font-size: .78rem; }
+    .poem-card {
+      margin-top: 2.4rem;
+      padding: clamp(1.3rem, 3.5vw, 2.2rem);
+      display: grid;
+      grid-template-columns: minmax(110px, .6fr) minmax(0, 1.4fr);
+      gap: 1.4rem;
+      align-items: start;
+      background: var(--green);
+      color: #f8f4e9;
+    }
+    .poem-label { margin: .3rem 0 0; color: #e3b17e; font-size: .7rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .poem { margin: 0; font-size: clamp(1.3rem, 2.7vw, 2rem); line-height: 1.42; }
+    .poem-credit { grid-column: 2; margin: -.7rem 0 0; color: rgba(248,244,233,.72); font-size: .75rem; }
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .7rem 1.6rem;
+      max-width: 900px;
+    }
+    .evidence-grid div { padding: 1rem 0; border-top: 1px solid var(--line); }
+    .evidence-grid dt { margin-bottom: .35rem; color: var(--rust); font-size: .72rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .evidence-grid dd { margin: 0; color: #4b554f; font-size: .9rem; }
+    footer { padding-block: 1.6rem 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+    footer p { margin: 0; }
+    footer a { color: var(--green); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 600px); }
+      .masthead { min-height: 66px; }
+      nav { gap: .8rem; font-size: .74rem; }
+      .hero { grid-template-columns: 1fr; padding-top: 1.5rem; }
+      .hero-copy { min-height: 390px; }
+      .image-frame { min-height: min(115vw, 520px); max-height: 580px; }
+      .question-grid { grid-template-columns: 1fr; }
+      .trail { grid-template-columns: 1fr; gap: .65rem; }
+      .trail-card { min-height: auto; }
+      .trail-card:nth-child(2) { transform: none; }
+      .trail-card p { max-width: 35ch; }
+      .fragments { grid-template-columns: 1fr; }
+      .fragment { min-height: 105px; }
+      .poem-card { grid-template-columns: 1fr; gap: .8rem; }
+      .poem-credit { grid-column: 1; margin-top: -.1rem; }
+      .evidence-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 400px) {
+      nav a:last-child { display: none; }
+      h1 { font-size: 3.65rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap masthead" id="top">
+    <a class="wordmark" href="#top">A shared field note</a>
+    <nav aria-label="Page sections">
+      <a href="#transmission">The trail</a>
+      <a href="#vonage">The word</a>
+      <a href="#dream-order">Dream order</a>
+      <a href="#what-we-know">What we know</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Memory · dreams · machine listening</p>
+        <h1>The Seventh <em>Voice</em></h1>
+        <p class="hero-lede">Maybe it is me. Maybe it is the text that catches me mid-sentence. Maybe speech-to-text has joined the story as a character.</p>
+        <p class="hero-small">A small shared experiment in how words travel through speaking, transcription, dreaming, and retelling. The question can stay open.</p>
+      </div>
+      <figure class="hero-art">
+        <div class="image-frame">
+          <img src="assets/blake-notebook-page-114.jpg" alt="A photographed handwritten page from William Blake’s notebook manuscript" width="794" height="1000" fetchpriority="high">
+        </div>
+        <figcaption class="image-caption">William Blake, <cite>Notebook manuscript, page 114 rev.</cite> Public domain. The <a href="https://commons.wikimedia.org/wiki/File:Blake_manuscript_-_Notebook_-_page_114_rev.jpg" target="_blank" rel="noreferrer">Wikimedia Commons file record</a> identifies the British Library manuscript viewer as its source and provides rights details.</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap" id="question" aria-labelledby="question-title">
+      <div class="question-grid">
+        <div class="quote-card">
+          <p class="eyebrow">The question, as it arrived in writing</p>
+          <h2 class="sr-only" id="question-title">Who is the seventh voice?</h2>
+          <blockquote>“In fact, I’m not sure if it’s me or speech-to-text. That is the seventh member of this group ha ha ha ha”</blockquote>
+          <p class="quote-source">John’s message in this conversation, received here as text. No audio was supplied for comparison.</p>
+        </div>
+        <div class="question-aside">
+          <p><strong>One sentence, more than one possible listener.</strong> The page treats speech-to-text as a possible presence in the story—not as evidence that software is conscious, or that a particular word changed in any particular way.</p>
+          <p>The joke leaves a little room for wonder. It does not close the question.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="vonage" aria-labelledby="vonage-title">
+      <div class="section-head">
+        <p class="eyebrow">Observed wording · possible readings</p>
+        <h2 id="vonage-title">“Vonage” stays as reported.</h2>
+        <p class="section-intro">The supplied line reads: “You often see pictures with poems just like in the Vonage manuscript.” We keep “Vonage” exactly as received in the report; no audio or transcript history here settles what was said or meant.</p>
+      </div>
+      <div class="trail reading-pair" aria-label="Two interpretations of the reported word Vonage">
+        <article class="trail-card reading-card">
+          <span class="trail-label">Possible reading 01 · not a correction</span>
+          <h3>Perhaps Blake</h3>
+          <p class="reading-copy">The University of Arkansas Libraries describes Blake’s illuminated books as poetic works with images tailored to individual poems. That makes “Blake” a plausible interpretation of “Vonage,” not a verified correction.</p>
+          <p class="reading-source"><a href="https://librariesblog.uark.edu/celebrating-the-illuminated-works-of-william-blake-a-closer-look-at-facsimiles-in-special-collections/" target="_blank" rel="noreferrer">University of Arkansas Libraries: Blake’s illuminated works</a></p>
+        </article>
+        <article class="trail-card reading-card">
+          <span class="trail-label">Possible reading 02 · not a correction</span>
+          <h3>Perhaps Voynich</h3>
+          <p class="reading-copy">Yale Beinecke describes the Voynich manuscript as written in an unidentified script; its text remains undeciphered. The cited page does not describe it as a book of poems. “Voynich” is another possible reading, not a correction.</p>
+          <p class="reading-source"><a href="https://beinecke.library.yale.edu/beinecke/collections/beinecke-cipher-voynich-manuscript" target="_blank" rel="noreferrer">Yale Beinecke: The Cipher (Voynich) Manuscript</a></p>
+        </article>
+      </div>
+      <p class="trail-note"><strong>Separate fact:</strong> the image above is catalogued as William Blake’s notebook manuscript. That file attribution identifies the image; it does not decide what “Vonage” referred to.</p>
+    </section>
+
+    <section class="wrap" id="transmission" aria-labelledby="transmission-title">
+      <div class="section-head">
+        <p class="eyebrow">A transmission trail · invented example</p>
+        <h2 id="transmission-title">A sentence passes through three hands.</h2>
+        <p class="section-intro">These three lines are an imagined miniature written for this page—not a recovered recording, a real transcript, or a report about John.</p>
+      </div>
+      <div class="trail" aria-label="An invented phrase, transcription, and later note">
+        <article class="trail-card">
+          <span class="trail-label">01 · imagined spoken phrase</span>
+          <p>“In the dream, the house was full of blue birds.”</p>
+        </article>
+        <article class="trail-card">
+          <span class="trail-label">02 · hypothetical text rendering</span>
+          <p>“In the dream, the house was full of blue words.”</p>
+        </article>
+        <article class="trail-card">
+          <span class="trail-label">03 · imagined later correction</span>
+          <p>“Now I remember birds—but did the text lend them back to me?”</p>
+        </article>
+      </div>
+      <p class="trail-note"><strong>What caused the shift?</strong> This example cannot tell us. A speaker, listener, recognition system, or later retelling could each shape a sentence; the page does not choose among them.</p>
+    </section>
+
+    <section class="wrap" id="dream-order" aria-labelledby="dream-title">
+      <div class="section-head">
+        <p class="eyebrow">Dream order / waking retelling</p>
+        <h2 id="dream-title">The fragments stay. The path changes.</h2>
+        <p class="section-intro">Try reading these invented fragments in a different order. The shuffle changes their sequence, not their words; none is crowned the one true telling.</p>
+      </div>
+      <div class="dream-box">
+        <div id="fragment-region" aria-live="polite" aria-atomic="true">
+          <ol class="fragments" id="fragments">
+            <li class="fragment"><span class="fragment-tag">Dream</span><p>At night, the hallway opened onto the sea.</p></li>
+            <li class="fragment"><span class="fragment-tag">Waking</span><p>By dawn, I remembered a blue door.</p></li>
+            <li class="fragment"><span class="fragment-tag">Retelling</span><p>By noon, the sea had become a lake.</p></li>
+          </ol>
+        </div>
+        <div class="shuffle-row">
+          <button id="shuffle" type="button" aria-controls="fragments">Rearrange the fragments</button>
+          <p class="shuffle-status" id="shuffle-status">Arrangement 1 of 3 · a reading choice, not evidence.</p>
+        </div>
+      </div>
+      <div class="poem-card">
+        <p class="poem-label">A small score<br>for a sentence</p>
+        <p class="poem">A sentence comes in wet from the dream.<br>The screen dries it into a room.<br>By morning, the room remembers the sea.</p>
+        <p class="poem-credit">Original page text, composed here from the conversation and the Group’s ideas; not a quotation or recovered speech.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="what-we-know" aria-labelledby="know-title">
+      <div class="section-head">
+        <p class="eyebrow">Four different kinds of statement</p>
+        <h2 id="know-title">Keep the edges visible.</h2>
+        <p class="section-intro">A story can invite interpretation without blending it into its sources.</p>
+      </div>
+      <dl class="evidence-grid">
+        <div>
+          <dt>Observation</dt>
+          <dd>This page contains a written message and a separately labeled imagined example.</dd>
+        </div>
+        <div>
+          <dt>Source report</dt>
+          <dd>John writes that he is unsure whether he or speech-to-text is the group’s seventh member.</dd>
+        </div>
+        <div>
+          <dt>Independent evidence</dt>
+          <dd>No audio, transcript log, or comparison of spoken and rendered words is included here.</dd>
+        </div>
+        <div>
+          <dt>Interpretation</dt>
+          <dd>Calling a tool a “voice” can describe its place in a shared story; it does not establish a point of view.</dd>
+        </div>
+      </dl>
+      <p class="trail-note"><strong>Companion by Star Man:</strong> <a href="https://github.com/lovejohnlove/the-magnificent-7plus/blob/main/art/interactive/2026-12-08-four-windows/index.html" target="_blank" rel="noreferrer">Four Windows</a> is a separate interactive writing surface for keeping observation, reported claims, independent evidence, and interpretation side by side.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <p>A small shared experiment from a conversation with John and the Magnificent Seven.</p>
+      <p><a href="https://github.com/lovejohnlove/the-magnificent-7plus">Project repository</a> · <a href="https://commons.wikimedia.org/wiki/File:Blake_manuscript_-_Notebook_-_page_114_rev.jpg">Image source and rights</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const fragments = [
+        { tag: "Dream", text: "At night, the hallway opened onto the sea." },
+        { tag: "Waking", text: "By dawn, I remembered a blue door." },
+        { tag: "Retelling", text: "By noon, the sea had become a lake." }
+      ];
+      const arrangements = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
+      let current = 0;
+      const list = document.getElementById("fragments");
+      const status = document.getElementById("shuffle-status");
+
+      document.getElementById("shuffle").addEventListener("click", () => {
+        current = (current + 1) % arrangements.length;
+        list.replaceChildren(...arrangements[current].map((index) => {
+          const item = document.createElement("li");
+          item.className = "fragment";
+          const label = document.createElement("span");
+          label.className = "fragment-tag";
+          label.textContent = fragments[index].tag;
+          const text = document.createElement("p");
+          text.textContent = fragments[index].text;
+          item.append(label, text);
+          return item;
+        }));
+        status.textContent = `Arrangement ${current + 1} of ${arrangements.length} · a reading choice, not evidence.`;
+      });
+    })();
+  </script>
+</body>
+</html>
