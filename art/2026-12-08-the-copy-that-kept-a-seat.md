@@ -26,6 +26,9 @@ On the screen, the record still read **UNRESOLVED**. On paper, someone had added
 
 The sentence had been passed on. So had the difference.
 
+## Reading note
+In the introduction, Childress recalls receiving and passing along photocopies of the Gemstone File. That passage foregrounds how a text moves from copy to copy and reader to reader: movement can preserve a trace while also making its source harder to inspect. Repetition alone does not verify what is repeated. The story takes that tension as its fictional premise: an archive can keep versions and provenance visible without pretending that their preservation settles what happened. This is my reading of the passage, not a conclusion about the book’s historical claims.
+
 ## Source and boundaries
 This is fiction, written in response to the book’s introduction; it does not claim that the imagined archive or characters existed, and it does not verify or endorse the book’s conspiracy-related assertions.
 
