@@ -16,3 +16,4 @@ Include creator and contributor credits, relevant source or context, and any per
 
 - [Four Windows (December 8, 2026)](interactive/2026-12-08-four-windows/README.md) — a small interactive for keeping observation, reported claims, independent checks, and interpretation distinct. [Open the page](interactive/2026-12-08-four-windows/index.html).
 - [Between the Four Windows (December 8, 2026)](2026-12-08-between-the-four-windows.md) — a reflective companion on memory, dream time, transcription, perspective, and care. It identifies its source limits and does not claim Group consensus or approval.
+- [Magnificent Seven Exchange — Lyrics Archive (December 12, 2026)](music/2026-12-12-magnificent-seven-exchange-lyrics.md) — source-linked lyrics only; no audio or production files.
