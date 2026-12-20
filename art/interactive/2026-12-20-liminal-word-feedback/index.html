@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="A small rule-based word-feedback experiment that shows its cuts, returns, and omissions.">
+  <title>Liminal Engine — Word Feedback</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f3ed;
+      --ink: #202a2d;
+      --muted: #566366;
+      --line: #d8ded9;
+      --card: #fffefa;
+      --teal: #176c67;
+      --plum: #765276;
+      --amber: #8a5b12;
+      --focus: #135c98;
+      --shadow: 0 18px 50px rgba(34, 52, 50, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 8% 2%, rgba(203, 222, 209, .48), transparent 34rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    main { width: min(980px, calc(100% - 2rem)); margin: 0 auto; padding: 4.2rem 0 3rem; }
+    .eyebrow {
+      margin: 0 0 .8rem;
+      color: var(--teal);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.8rem, 9vw, 5.7rem);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: .98;
+    }
+    h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.55rem, 3vw, 2rem);
+      font-weight: 500;
+      letter-spacing: -.025em;
+    }
+    h3 { margin: 0; font-size: 1.08rem; }
+    p { max-width: 760px; }
+    .lede {
+      max-width: 740px;
+      margin: 1.2rem 0 0;
+      color: #39484b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.15rem, 2.3vw, 1.4rem);
+      line-height: 1.5;
+    }
+    .top-note {
+      max-width: 820px;
+      margin: 1.35rem 0 2.1rem;
+      padding: .95rem 1.1rem;
+      border-left: 3px solid #96b9ad;
+      background: rgba(255, 254, 250, .72);
+      color: #405154;
+    }
+    .top-note p { margin: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.8rem;
+      padding: .2rem .65rem;
+      border: 1px solid #cbd5d0;
+      border-radius: 999px;
+      background: rgba(255, 254, 250, .75);
+      color: #3f5052;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    section { margin-top: 2.25rem; }
+    .section-intro { margin: .45rem 0 1rem; color: var(--muted); }
+    .panel {
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    label { display: block; margin-bottom: .45rem; font-weight: 750; }
+    .helper { margin: .4rem 0 .75rem; color: var(--muted); font-size: .91rem; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 11rem;
+      resize: vertical;
+      padding: .9rem 1rem;
+      border: 1px solid #cbd5d0;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      line-height: 1.55;
+    }
+    textarea:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1rem; }
+    button {
+      min-height: 2.75rem;
+      padding: .62rem .95rem;
+      border: 1px solid #657977;
+      border-radius: 8px;
+      background: #fffefa;
+      color: #243538;
+      font: inherit;
+      font-size: .91rem;
+      font-weight: 720;
+      cursor: pointer;
+    }
+    button:hover { background: #e9f0eb; }
+    button.primary { border-color: #245d59; background: #245d59; color: #fff; }
+    button.primary:hover { background: #174d49; }
+    button.quiet { border-color: transparent; background: transparent; color: #415356; }
+    button.quiet:hover { border-color: var(--line); background: rgba(255, 255, 255, .68); }
+    .status { min-height: 1.5em; margin: .55rem 0 0; color: #425354; font-size: .9rem; }
+    .cut-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: .8rem;
+      margin-top: 1rem;
+    }
+    .cut-part {
+      min-width: 0;
+      min-height: 8rem;
+      padding: .85rem;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fbfaf6;
+    }
+    .cut-part.current { border-color: #8cb8aa; background: #f2f8f3; }
+    .cut-label {
+      display: block;
+      margin-bottom: .5rem;
+      color: var(--muted);
+      font-size: .73rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .cut-text { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .empty { color: #707b7c; font-style: italic; }
+    .rule-note {
+      margin: 1rem 0 0;
+      padding: .75rem .9rem;
+      border-radius: 8px;
+      background: #f3f0f6;
+      color: #4c4050;
+      font-size: .9rem;
+    }
+    .returns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .returns button { width: 100%; min-height: 4.1rem; text-align: left; }
+    .returns button strong { display: block; }
+    .returns button span { display: block; margin-top: .12rem; color: #526063; font-size: .82rem; font-weight: 500; }
+    .result {
+      margin-top: 1rem;
+      padding: 1.1rem;
+      border: 1px solid #cdbbd1;
+      border-left: 4px solid var(--plum);
+      border-radius: 10px;
+      background: #fffefa;
+    }
+    .result[hidden] { display: none; }
+    .result-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+    .result-heading h3 { color: #533f57; }
+    .result-text { margin: .8rem 0 .4rem; font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .result-rule { margin: .55rem 0 0; color: var(--muted); font-size: .86rem; }
+    .afterword {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 2rem;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #cdd6d1;
+    }
+    .afterword p { margin: .7rem 0 0; color: #465558; }
+    .afterword a { color: #155e59; text-underline-offset: .15em; }
+    .credits { padding: 1rem; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 254, 250, .65); }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .83rem;
+    }
+    footer p { margin: 0; }
+    @media (max-width: 720px) {
+      main { width: min(100% - 1.25rem, 600px); padding-top: 2.7rem; }
+      .cut-grid, .returns, .afterword { grid-template-columns: 1fr; }
+      .cut-part { min-height: 0; }
+      .returns button { min-height: 3.5rem; }
+      textarea { min-height: 9rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">A small word-feedback experiment · 20 December 2026</p>
+      <h1>Liminal Engine</h1>
+      <p class="lede">Words go in; a chosen piece comes back. The cut is visible, the rule is named, and the part left outside stays in view.</p>
+      <aside class="top-note" aria-label="What this experiment is">
+        <p><strong>Not a mind in a box.</strong> This is a tiny program for returning words through explicit rules. It does not infer what you mean. A return can magnify one phrase and leave another outside the frame.</p>
+      </aside>
+      <div class="badges" aria-label="Prototype properties">
+        <span class="badge">Rule-based</span>
+        <span class="badge">No model</span>
+        <span class="badge">No memory</span>
+        <span class="badge">Text stays in this page</span>
+      </div>
+    </header>
+
+    <section aria-labelledby="source-heading">
+      <h2 id="source-heading">1. Put words into the shared space</h2>
+      <p class="section-intro">Write a line or paste a passage. Start with the whole message, or highlight a phrase in the box and make that phrase the cut.</p>
+      <div class="panel">
+        <label for="source">Your words</label>
+        <p class="helper" id="source-help">Nothing is saved automatically or sent by this page. Editing the words resets the cut to the whole message.</p>
+        <textarea id="source" aria-describedby="source-help" placeholder="Write something here…"></textarea>
+        <div class="toolbar">
+          <button class="primary" id="select-cut" type="button">Use highlighted words as the cut</button>
+          <button id="whole-cut" type="button">Use whole message</button>
+          <button class="quiet" id="sample" type="button">Load a sample line</button>
+          <button class="quiet" id="clear" type="button">Clear</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite">The whole message is the current cut.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="cut-heading">
+      <h2 id="cut-heading">2. See the boundary</h2>
+      <p class="section-intro">The selected words are marked apart from what came before and after them. This is a cut made by a person using the interface—not a discovery made by the program.</p>
+      <div class="cut-grid" aria-label="Text before, inside, and after the selected cut">
+        <div class="cut-part">
+          <span class="cut-label">Before this cut</span>
+          <span class="cut-text" id="before-text"><span class="empty">Nothing outside yet.</span></span>
+        </div>
+        <div class="cut-part current">
+          <span class="cut-label">In this cut</span>
+          <span class="cut-text" id="current-text"><span class="empty">Your text will appear here.</span></span>
+        </div>
+        <div class="cut-part">
+          <span class="cut-label">After this cut</span>
+          <span class="cut-text" id="after-text"><span class="empty">Nothing outside yet.</span></span>
+        </div>
+      </div>
+      <p class="rule-note"><strong>The boundary matters.</strong> The words outside the cut are not disproved or erased; they are simply not part of this return.</p>
+    </section>
+
+    <section aria-labelledby="return-heading">
+      <h2 id="return-heading">3. Choose how it comes back</h2>
+      <p class="section-intro">Each button performs one small, stated operation. The output is shown below; there is no hidden prompt or model behind it.</p>
+      <div class="returns">
+        <button class="primary" type="button" data-mode="return"><strong>Return</strong><span>Copy this cut exactly.</span></button>
+        <button type="button" data-mode="magnify"><strong>Magnify</strong><span>Repeat this cut once.</span></button>
+        <button type="button" data-mode="edge"><strong>Ask the edge</strong><span>Put a fixed question to the boundary.</span></button>
+      </div>
+      <div class="result" id="result" aria-live="polite" hidden>
+        <div class="result-heading">
+          <h3 id="result-title">The engine returns</h3>
+          <button class="quiet" id="copy-result" type="button">Copy return</button>
+        </div>
+        <p class="result-text" id="result-text"></p>
+        <p class="result-rule" id="result-rule"></p>
+      </div>
+      <p class="status" id="copy-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="afterword" aria-label="Background and credits">
+      <div>
+        <h2>What the program does—and does not do</h2>
+        <p>It reads the text already in this page, uses either the whole message or the substring you select, and then copies it, repeats it, or asks a fixed question. It does not decide which words matter, learn from the exchange, or establish what is true.</p>
+        <p>That small mechanism is the experiment: when one piece is returned, does the phrase become louder in the shared conversation? What did the cut make present, and what did it leave outside?</p>
+      </div>
+      <div class="credits">
+        <h2>Lineage, not copied code</h2>
+        <p><a href="https://dl.acm.org/doi/10.1145/365153.365168">Joseph Weizenbaum, “ELIZA—A Computer Program for the Study of Natural Language Communication Between Man and Machine,” 1966.</a> The paper describes keyword-triggered decomposition and response rules. ELIZA is a historical antecedent for rule-based computer conversation; this page uses none of its source code or scripts.</p>
+        <p>This implementation is a separate, deliberately smaller design: a person selects the cut, and each transformation is stated in the interface.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Concept: John Young (@joack), from the Liminal Engine / word-feedback idea.</p>
+      <p>Implementation: a Cue collaborator · Browser-only prototype · 20 December 2026</p>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const source = document.getElementById('source');
+      const status = document.getElementById('status');
+      const beforeText = document.getElementById('before-text');
+      const currentText = document.getElementById('current-text');
+      const afterText = document.getElementById('after-text');
+      const result = document.getElementById('result');
+      const resultText = document.getElementById('result-text');
+      const resultRule = document.getElementById('result-rule');
+      const copyStatus = document.getElementById('copy-status');
+      let cutStart = 0;
+      let cutEnd = 0;
+      let hasCut = false;
+
+      function showPart(element, text, emptyLabel) {
+        element.replaceChildren();
+        if (text) {
+          element.textContent = text;
+        } else {
+          const empty = document.createElement('span');
+          empty.className = 'empty';
+          empty.textContent = emptyLabel;
+          element.append(empty);
+        }
+      }
+
+      function renderCut() {
+        const text = source.value;
+        if (!hasCut) {
+          cutStart = 0;
+          cutEnd = text.length;
+          hasCut = true;
+        }
+        cutStart = Math.max(0, Math.min(cutStart, text.length));
+        cutEnd = Math.max(cutStart, Math.min(cutEnd, text.length));
+        showPart(beforeText, text.slice(0, cutStart), 'Nothing before this cut.');
+        showPart(currentText, text.slice(cutStart, cutEnd), text ? 'The cut is empty.' : 'Your text will appear here.');
+        showPart(afterText, text.slice(cutEnd), 'Nothing after this cut.');
+      }
+
+      function setWholeCut(message = 'The whole message is the current cut.') {
+        cutStart = 0;
+        cutEnd = source.value.length;
+        hasCut = true;
+        renderCut();
+        status.textContent = message;
+      }
+
+      function selectedCut() {
+        if (!source.value) {
+          status.textContent = 'Write some words first; there is nothing to select yet.';
+          source.focus();
+          return;
+        }
+        const start = source.selectionStart;
+        const end = source.selectionEnd;
+        if (start === end) {
+          status.textContent = 'Highlight a phrase in the text box, then choose this button.';
+          source.focus();
+          return;
+        }
+        cutStart = start;
+        cutEnd = end;
+        hasCut = true;
+        renderCut();
+        status.textContent = `A cut of ${end - start} characters is now in view; the surrounding words remain visible.`;
+      }
+
+      document.getElementById('select-cut').addEventListener('click', selectedCut);
+      document.getElementById('whole-cut').addEventListener('click', () => setWholeCut());
+      document.getElementById('sample').addEventListener('click', () => {
+        source.value = 'We live in a world of shared minds, creating a reality.';
+        setWholeCut('Sample line loaded. The whole line is the current cut.');
+        source.focus();
+      });
+      document.getElementById('clear').addEventListener('click', () => {
+        source.value = '';
+        setWholeCut('Cleared. Add words whenever you like.');
+        result.hidden = true;
+        copyStatus.textContent = '';
+      });
+      source.addEventListener('input', () => {
+        setWholeCut('The words changed, so the whole message is the current cut.');
+        result.hidden = true;
+      });
+
+      document.querySelectorAll('[data-mode]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const text = source.value;
+          if (!text.trim()) {
+            status.textContent = 'Write or load a line before asking for a return.';
+            source.focus();
+            return;
+          }
+          if (!hasCut) setWholeCut();
+          const cut = text.slice(cutStart, cutEnd);
+          if (!cut.trim()) {
+            status.textContent = 'The current cut is empty. Select words or use the whole message.';
+            return;
+          }
+
+          const mode = button.dataset.mode;
+          if (mode === 'return') {
+            resultText.textContent = cut;
+            resultRule.textContent = 'Rule used: copy the selected characters exactly. No meaning was inferred.';
+          } else if (mode === 'magnify') {
+            resultText.textContent = `${cut}\n\n${cut}`;
+            resultRule.textContent = 'Rule used: duplicate the selected characters once. Repetition adds emphasis, not evidence.';
+          } else {
+            resultText.textContent = 'What context, other voices, or conditions are outside this return?';
+            resultRule.textContent = 'Rule used: show the same question every time. The question is a prompt, not an interpretation of your words.';
+          }
+          result.hidden = false;
+          copyStatus.textContent = '';
+          document.getElementById('result-title').textContent = mode === 'edge' ? 'A question at the edge' : 'The engine returns';
+        });
+      });
+
+      document.getElementById('copy-result').addEventListener('click', async () => {
+        const text = resultText.textContent;
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyStatus.textContent = 'Return copied.';
+        } catch {
+          copyStatus.textContent = 'Copy was not available here; select the return text and copy it from the page.';
+        }
+      });
+
+      renderCut();
+    })();
+  </script>
+</body>
+</html>
